@@ -1,11 +1,11 @@
 # VoxGuard AI — Engineering Assessment Submission
 
-- **Full Name**: `[Candidate Full Name]`
-- **Institution**: `[University / Institution]`
-- **Roll Number**: `[Roll / Student ID]`
-- **GitHub URL**: `[Repository URL]`
+- **Full Name**: Rashi Verma
+- **Institution**: Vellore Institute of Technology
+- **Roll Number**: 23BCE10005
+- **GitHub URL**: https://github.com/RashiVerma14
 - **Problem Number & Title**: Problem Statement 4 — AI Voice Agent Safety & Invariant Verification
-- **Commit SHA**: `[Pending Final Commit SHA]`
+- **Commit SHA**: `c01f01169371075c0f42ff740db708dcde8ebb51`
 
 ---
 
