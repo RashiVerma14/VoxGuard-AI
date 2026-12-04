@@ -1,0 +1,81 @@
+spring:
+  application:
+    name: voxguard-ai
+  profiles:
+    default: local
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: always
+    include-binding-errors: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+voxguard:
+  security:
+    jwt-secret: ${VOXGUARD_JWT_SECRET:voxguard-ai-development-jwt-secret-key-minimum-256-bits-change-in-prod}
+    jwt-expiration-ms: ${VOXGUARD_JWT_EXPIRATION_MS:86400000}
+    cors-allowed-origins: ${VOXGUARD_CORS_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:80}
+  ingestion:
+    rate-limit-per-minute: ${VOXGUARD_RATE_LIMIT_REQUESTS_PER_MINUTE:1200}
+    max-batch-size: 250
+    max-transcript-length: 65000
+    messaging-mode: ${VOXGUARD_MESSAGING_MODE:in-memory}
+    kafka-topic: voxguard.conversations.ingest
+    kafka-dlt-topic: voxguard.conversations.dlt
+    consumer-concurrency: 4
+  ai:
+    provider: ${VOXGUARD_AI_PROVIDER:mock}
+    base-url: ${VOXGUARD_AI_BASE_URL:https://api.groq.com/openai/v1}
+    api-key: ${VOXGUARD_AI_API_KEY:}
+    model: ${VOXGUARD_AI_MODEL:llama-3.3-70b-versatile}
+    timeout-ms: ${VOXGUARD_AI_TIMEOUT_MS:8000}
+    max-retries: ${VOXGUARD_AI_MAX_RETRIES:2}
+    low-confidence-threshold: 0.55
+  risk:
+    weights:
+      critical: 100.0
+      high: 75.0
+      medium: 45.0
+      low: 20.0
+    aggregation-alpha: 0.72
+  anomaly:
+    min-baseline-samples: 10
+    z-score-threshold: 2.0
+    recent-window-minutes: 60
+  demo:
+    seed-enabled: ${VOXGUARD_DEMO_SEED_ENABLED:true}
+
+logging:
+  level:
+    com.voxguard: INFO
+    org.springframework.security: WARN
