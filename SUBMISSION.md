@@ -5,7 +5,7 @@
 - **Roll Number**: 23BCE10005
 - **GitHub URL**: https://github.com/RashiVerma14/VoxGuard-AI
 - **Problem Number & Title**: Problem Statement 4 — AI Voice Agent Safety & Invariant Verification
-- **Commit SHA**: `c01f01169371075c0f42ff740db708dcde8ebb51`
+- **Commit SHA**: `Matches main HEAD at submission (see coordinator submission / git rev-parse HEAD)`
 
 ---
 

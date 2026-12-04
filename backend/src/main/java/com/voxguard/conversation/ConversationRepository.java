@@ -39,23 +39,5 @@ public interface ConversationRepository extends JpaRepository<ConversationEntity
             "FROM ConversationEntity c GROUP BY c.agentId ORDER BY AVG(c.riskScore) DESC")
     List<Object[]> aggregateAgentMetrics();
 
-    @Query("SELECT c FROM ConversationEntity c WHERE " +
-            "(:agentId IS NULL OR c.agentId = :agentId) AND " +
-            "(:severity IS NULL OR c.highestSeverity = :severity) AND " +
-            "(:outcome IS NULL OR c.analysisOutcome = :outcome) AND " +
-            "(:fromTime IS NULL OR c.conversationTimestamp >= :fromTime) AND " +
-            "(:toTime IS NULL OR c.conversationTimestamp <= :toTime) AND " +
-            "(:search IS NULL OR LOWER(c.conversationId) LIKE LOWER(CONCAT('%', :search, '%')) " +
-            "  OR LOWER(c.agentId) LIKE LOWER(CONCAT('%', :search, '%')) " +
-            "  OR LOWER(c.transcript) LIKE LOWER(CONCAT('%', :search, '%')))")
-    Page<ConversationEntity> searchConversations(
-            @Param("agentId") String agentId,
-            @Param("severity") Severity severity,
-            @Param("outcome") AnalysisOutcome outcome,
-            @Param("fromTime") Instant fromTime,
-            @Param("toTime") Instant toTime,
-            @Param("search") String search,
-            Pageable pageable);
-
     List<ConversationEntity> findByConversationTimestampAfterOrderByConversationTimestampAsc(Instant after);
 }

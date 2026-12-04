@@ -9,13 +9,17 @@ import com.voxguard.common.PagedResponse;
 import com.voxguard.common.PiiMasker;
 import com.voxguard.common.Severity;
 import com.voxguard.exception.ResourceNotFoundException;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Service
@@ -42,10 +46,35 @@ public class ConversationService {
             String search,
             int page,
             int size) {
-        String cleanAgent = (agentId != null && !agentId.isBlank()) ? agentId.trim() : null;
-        String cleanSearch = (search != null && !search.isBlank()) ? search.trim() : null;
-        Page<ConversationEntity> result = conversationRepository.searchConversations(
-                cleanAgent, severity, outcome, fromTime, toTime, cleanSearch,
+        Specification<ConversationEntity> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (agentId != null && !agentId.isBlank()) {
+                predicates.add(cb.equal(root.get("agentId"), agentId.trim()));
+            }
+            if (severity != null) {
+                predicates.add(cb.equal(root.get("highestSeverity"), severity));
+            }
+            if (outcome != null) {
+                predicates.add(cb.equal(root.get("analysisOutcome"), outcome));
+            }
+            if (fromTime != null) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("conversationTimestamp"), fromTime));
+            }
+            if (toTime != null) {
+                predicates.add(cb.lessThanOrEqualTo(root.get("conversationTimestamp"), toTime));
+            }
+            if (search != null && !search.isBlank()) {
+                String pattern = "%" + search.trim().toLowerCase(Locale.ROOT) + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("conversationId")), pattern),
+                        cb.like(cb.lower(root.get("agentId")), pattern),
+                        cb.like(cb.lower(root.get("transcript")), pattern)
+                ));
+            }
+            return cb.and(predicates.toArray(Predicate[]::new));
+        };
+        Page<ConversationEntity> result = conversationRepository.findAll(
+                spec,
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "conversationTimestamp"))
         );
         return PagedResponse.from(result.map(this::toSummary));

@@ -100,6 +100,23 @@ class SecurityAndControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.version").value(2))
                 .andExpect(jsonPath("$.enabled").value(false));
+
+        // Verify list/search endpoints used by Conversation Explorer, Alert Center, and Audit Explorer
+        mockMvc.perform(get("/api/v1/conversations").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray());
+        mockMvc.perform(get("/api/v1/conversations?search=demo").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/alerts").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray());
+        mockMvc.perform(get("/api/v1/alerts?search=POL").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/audit").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray());
+        mockMvc.perform(get("/api/v1/audit?search=demo&aiSuccess=true").header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
     }
 
     private String login(String username, String password) throws Exception {

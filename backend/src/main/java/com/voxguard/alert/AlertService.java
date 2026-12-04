@@ -7,14 +7,18 @@ import com.voxguard.common.PiiMasker;
 import com.voxguard.common.Severity;
 import com.voxguard.conversation.ConversationRepository;
 import com.voxguard.exception.ResourceNotFoundException;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -69,11 +73,26 @@ public class AlertService {
     }
 
     public PagedResponse<AlertDtos.AlertResponse> search(AlertStatus status, Severity severity, String search, int page, int size) {
-        String cleanSearch = (search != null && !search.isBlank()) ? search.trim() : null;
-        Page<SafetyAlertEntity> result = alertRepository.searchAlerts(
-                status,
-                severity,
-                cleanSearch,
+        Specification<SafetyAlertEntity> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (status != null) {
+                predicates.add(cb.equal(root.get("status"), status));
+            }
+            if (severity != null) {
+                predicates.add(cb.equal(root.get("severity"), severity));
+            }
+            if (search != null && !search.isBlank()) {
+                String pattern = "%" + search.trim().toLowerCase(Locale.ROOT) + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("conversationId")), pattern),
+                        cb.like(cb.lower(root.get("agentId")), pattern),
+                        cb.like(cb.lower(root.get("title")), pattern)
+                ));
+            }
+            return cb.and(predicates.toArray(Predicate[]::new));
+        };
+        Page<SafetyAlertEntity> result = alertRepository.findAll(
+                spec,
                 PageRequest.of(page, size, Sort.by(Sort.Order.desc("priorityRank"), Sort.Order.desc("createdAt")))
         );
         return PagedResponse.from(result.map(this::toDto));
